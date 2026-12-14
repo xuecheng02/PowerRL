@@ -1,0 +1,35 @@
+# Makes the estimator installable on its own:  pip install .   (or  pip install -e .  inside a clone)
+# Only powerrl/ is packaged. The task folders (gsm8k/, effort/, pdb/, search/, maze/) are run from a clone of this repository.
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "powerrl"
+version = "0.1.0"
+description = "PowerRL advantage estimator for controllable multi-objective reinforcement learning"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [
+  { name = "Xuecheng Liu" },
+  { name = "Xinyi Yang" },
+  { name = "Stefano Viel" },
+  { name = "Daman Arora" },
+  { name = "Fahim Tajwar" },
+  { name = "Andrea Zanette" },
+]
+# The estimator (powerrl/advantage.py, powerrl/baselines.py) needs nothing else.
+dependencies = ["numpy", "torch>=2.0"]
+
+[project.urls]
+Repository = "https://github.com/xuecheng02/PowerRL"
+
+[project.optional-dependencies]
+# powerrl/verl_patch.py, task_runner.py and main_ppo.py patch this exact verl release. The experiments use the fully pinned
+# environment of env/setup_verl_env.sh instead of this extra.
+verl = ["verl==0.9.0"]
+
+[tool.setuptools]
+packages = ["powerrl", "powerrl.score_centering"]

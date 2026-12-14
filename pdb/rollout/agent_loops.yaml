@@ -1,0 +1,2 @@
+- name: budget_think
+  _target_: rollout.budget_think_agent_loop.BudgetThinkAgentLoop

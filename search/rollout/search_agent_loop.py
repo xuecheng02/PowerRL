@@ -4,7 +4,7 @@ Trajectory = one assistant message. Each turn generates until "</search>" or "</
 output) or EOS / length. A <search>q</search> turn calls the retrieval service and appends
 "\n<information>\n...\n</information>\n\n" with response_mask = 0 (not trained on, Search-R1's retrieved-token masking),
 then generation continues. After POWERRL_MAX_SEARCHES searches the next search gets a "limit reached" notice instead;
-the trajectory ends after POWERRL_MAX_TURNS turns (paper: 8 searches, 11 turns, 2,048 tokens per turn, 8,192 per trajectory).
+the trajectory ends after POWERRL_MAX_TURNS turns (defaults: 8 searches, 11 turns, 2,048 tokens per turn, 8,192 per trajectory).
 The reward manager reads extra_fields: n_search (env-counted searches), n_turns, has_answer, hit_length, search_limited.
 
 Registered as "search_r1" through rollout/agent_loops.yaml (actor_rollout_ref.rollout.agent.agent_loop_config_path).

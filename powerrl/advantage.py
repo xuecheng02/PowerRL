@@ -1,14 +1,14 @@
-"""PowerRL advantage estimator (paper Section 4.2 and 4.3, Algorithm 1, eq. 9 and eq. 11).
+"""PowerRL advantage estimator for binary and continuous rewards.
 
 Per objective i and prompt group of G rollouts with rewards R_i1..R_iG in [0, 1]:
-    w_r(n)   = (G/n) prod_{l=n+1}^{G} (1 - r/l),  w_r(0) = 0                         (eq. 9)
-    omega_ij = sum_{k >= rank_i(j)} w_r(k) (R_i(k) - R_i(k+1))                       (eq. 11: every gap below the rollout's rank)
-    beta_ij  = leave-one-out baseline (Appendix A.5): the same weights over the other G - 1 rollouts, beta_r(m) = m/(G-1) w_r(m+1)
+    w_r(n)   = (G/n) prod_{l=n+1}^{G} (1 - r/l),  w_r(0) = 0                         (weight of a success among n)
+    omega_ij = sum_{k >= rank_i(j)} w_r(k) (R_i(k) - R_i(k+1))                       (every gap below the rollout's rank)
+    beta_ij  = leave-one-out baseline: the same weights over the other G - 1 rollouts, beta_r(m) = m/(G-1) w_r(m+1)
     A_j      = sum_i lambda_i (omega_ij - beta_ij)
-The group estimate (1/G) sum_j A_j grad log pi(y_j) is unbiased for the order-G truncation of the PowerRL gradient (Appendix A.4,
-Proposition 5); verl's token-mean loss provides the 1/G. Binary rewards have a single nonzero gap at k = n_i and reduce exactly
-to Algorithm 1 (Proposition 6). At r = 1 the weight is 1 and A_j is RLOO on the raw rewards; at r = 0 it is G/n. lambda may be
-given per row (preference-conditioned training, Section 4.4).
+The group estimate (1/G) sum_j A_j grad log pi(y_j) is unbiased for the order-G truncation of the PowerRL gradient;
+verl's token-mean loss provides the 1/G. Binary rewards have a single nonzero gap at k = n_i and reduce exactly
+to A_j = sum_i lambda_i w_r(n_i) R_ij minus the baseline. At r = 1 the weight is 1 and A_j is RLOO on the raw rewards; at r = 0 it is G/n. lambda may be
+given per row (preference-conditioned training).
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import torch
 
 
 def w_r(n: torch.Tensor, G: int, r: float) -> torch.Tensor:
-    """w_r(n) of eq. 9: (G/n) prod_{l=n+1}^{G} (1 - r/l), zero at n = 0 (float64, elementwise)."""
+    """Weight w_r(n) of a success: (G/n) prod_{l=n+1}^{G} (1 - r/l), zero at n = 0 (float64, elementwise)."""
     n = torch.as_tensor(n, dtype=torch.float64)
     num = torch.ones_like(n)
     den = torch.ones_like(n)
@@ -34,7 +34,7 @@ def w_r(n: torch.Tensor, G: int, r: float) -> torch.Tensor:
 
 
 def beta_r(m: torch.Tensor, G: int, r: float) -> torch.Tensor:
-    """Leave-one-out baseline weight (Appendix A.5): m/(G-1) * w_r(m+1) given m successes among the other G-1 rollouts."""
+    """Leave-one-out baseline weight: m/(G-1) * w_r(m+1) given m successes among the other G-1 rollouts."""
     m = torch.as_tensor(m, dtype=torch.float64)
     return m / float(G - 1) * w_r(m + 1, G, r)
 
@@ -89,7 +89,7 @@ def compute_powerrl_advantage(
     normalize_weights: bool = True,
     baseline: str = "loo",
 ) -> tuple[torch.Tensor, torch.Tensor, dict[str, Any]]:
-    """PowerRL advantages for a batch (eq. 9 / eq. 11 with the leave-one-out baseline).
+    """PowerRL advantages for a batch (binary and continuous rewards, with the leave-one-out baseline).
 
     multi_rewards [B, N] in [0, 1]; group_ids [B]; response_mask [B, T]; objective_weights [N] or per-row [B, N].
     Returns token_advantages [B, T], token_returns (= advantages), diagnostics.
@@ -143,7 +143,7 @@ def compute_powerrl_advantage(
     return adv, adv.clone(), diag
 
 
-# ------------------------------------------------------------------ order-M truncated objective (Appendix A.4; used by the tests)
+# ------------------------------------------------------------------ order-M truncated objective (used by the tests)
 
 def a_k(r: float, k: int) -> float:
     """a_k(r) = (1-r)_{k-1} / k!"""
@@ -170,5 +170,5 @@ def best_of_k_from_pmf(values: np.ndarray, probs: np.ndarray, k: int) -> float:
 
 
 def truncated_powerrl_objective(values: np.ndarray, probs: np.ndarray, M: int, r: float) -> float:
-    """Order-G truncation of the PowerRL objective for one objective (eq. 19): sum_{k<=G} a_k(r) (BestOf_k - 1)."""
+    """Order-G truncation of the PowerRL objective for one objective: sum_{k<=G} a_k(r) (BestOf_k - 1)."""
     return sum(a_k(r, k) * (best_of_k_from_pmf(values, probs, k) - 1.0) for k in range(1, M + 1))

@@ -1,5 +1,5 @@
-"""One RL run on the maze task (paper Appendix B.2): pure on-policy, one optimizer step per batch, no ratio clipping,
-KL or entropy term. The advantage is the PowerRL estimator of powerrl/advantage.py (eq. 9 with the leave-one-out
+"""One RL run on the maze task: pure on-policy, one optimizer step per batch, no ratio clipping,
+KL or entropy term. The advantage is the PowerRL estimator of powerrl/advantage.py (binary rewards, leave-one-out
 baseline); r = 1 is RLOO. --method gdpo / grpo run the baselines of maze/baselines.py in the same loop.
 
     loss = -(1 / (P G)) sum_x sum_j A_j sum_t log pi(a_jt | .)      P prompts x G rollouts per step

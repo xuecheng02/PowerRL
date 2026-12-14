@@ -1,10 +1,10 @@
 #!/bin/bash
-# One RL run of the maze experiments (paper Appendix B.2, settings of Appendix C.5) on one GPU:
+# One RL run of the maze experiments on one GPU:
 #   bash maze/train.sh r_study           # exponent r: 9 x 9 maze, 128 mazes x 32 rollouts, lr 1e-4, 10,000 steps
 #   bash maze/train.sh r_study_g8        # the same budget split as 512 mazes x 8 rollouts
 #   bash maze/train.sh conflict          # conflicting objectives: 7 x 7 maze, 256 mazes x 32 rollouts, lr 3e-5, 2,000 steps
-# Knobs (env): METHOD (powerrl; baselines gdpo, grpo), R (exponent of PowerRL, default 0.5; R=1 is RLOO), SEED (0; the paper
-#   uses 0, 1, 2), LAM (weights of goal,key; 0.5,0.5),
+# Knobs (env): METHOD (powerrl; baselines gdpo, grpo), R (exponent of PowerRL, default 0.5; R=1 is RLOO), SEED (0),
+#   LAM (weights of goal,key; 0.5,0.5),
 #   Q (conflict only: fraction of mazes where no rollout can get both rewards, one of 0.1 0.3 0.5 1.0; default 0.3),
 #   DEVICE (cuda:0), STEPS, OUT, WANDB (wandb project; empty = off), EXTRA (further train_rl.py arguments).
 # Data and initial policies come from env/setup_maze_assets.sh. A run resumes from its last checkpoint when started again.

@@ -1,4 +1,4 @@
-"""PowerRL estimator tests (docs/ESTIMATOR.md): Algorithm 1 for binary rewards, exact-enumeration unbiasedness for the order-M
+"""PowerRL estimator tests (docs/ESTIMATOR.md): the closed form for binary rewards, exact-enumeration unbiasedness for the order-M
 truncated objective, the r = 0 / r = 1 endpoints, per-row lambda.
     python tests/test_powerrl_estimator.py      or     python -m pytest tests/ -q
 """
@@ -35,7 +35,7 @@ def _adv(R, r, lam, baseline="loo", M=None):
     return adv[:, 0].double(), diag
 
 
-# ---------------------------------------------------------------- 1. r = 0 (log utility): weight G/n at every gap, eq. 11
+# ---------------------------------------------------------------- 1. r = 0 (log utility): weight G/n at every gap
 def test_r0_log_utility():
     R = torch.tensor([[0.0], [0.35], [0.35], [0.9]], dtype=torch.float64)
     omega, _ = powerrl_weights(R[None], 0.0, baseline="none")
@@ -56,7 +56,7 @@ def test_r1_is_rloo():
     assert torch.allclose(beta[0], others, atol=1e-12)
 
 
-# ---------------------------------------------------------------- 3. binary rewards: Algorithm 1 of the paper (w_r(n) weights, LOO baseline)
+# ---------------------------------------------------------------- 3. binary rewards: the closed form (w_r(n) weights, LOO baseline)
 def test_binary_is_algorithm_1():
     P, M = 5, 8
     R = (torch.rand(P * M, 1) < 0.5).float(); g = _groups(P, M)
@@ -70,7 +70,7 @@ def test_binary_is_algorithm_1():
                 assert abs(float(a[p * M + j, 0]) - (float(blk[j]) * w - wj)) < 1e-6, (r, p, j)
 
 
-# ---------------------------------------------------------------- 4. exact-enumeration unbiasedness for the order-M truncated objective (Appendix A.4-A.6)
+# ---------------------------------------------------------------- 4. exact-enumeration unbiasedness for the order-M truncated objective
 def _enumerate_expectations(theta, values, M, r, lam, baseline):
     """Softmax policy over len(theta) outcomes; values[o] = (R_1(o), R_2(o)). Returns E[(1/M) sum_j A_j s_j] (vector in theta)."""
     p = torch.softmax(theta, 0).double()

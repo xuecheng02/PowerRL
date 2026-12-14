@@ -145,7 +145,7 @@ def test_advantage():
     A1 = powerrl_advantage(R, lam, 1.0)
     rw = (lam[None, :, None] * R).sum(1)
     assert (A1 - (rw - (rw.sum(-1, keepdim=True) - rw) / (G - 1))).abs().max() < 1e-12
-    # eq. 9 with the leave-one-out baseline, for every r
+    # the binary-reward estimator with the leave-one-out baseline, for every r
     for r in (0.0, 0.25, 0.5, 0.75):
         w = lambda n: 0.0 if n == 0 else G / n * float(np.prod([1 - r / l for l in range(n + 1, G + 1)]))  # noqa: E731
         A = powerrl_advantage(R, lam, r)
@@ -166,7 +166,7 @@ def test_advantage():
     z = torch.stack([(R[:, i] - R[:, i].mean(-1, keepdim=True)) / (R[:, i].std(-1, keepdim=True) + 1e-4) for i in range(2)], 1)
     tot = 0.3 * z[:, 0] + 0.7 * z[:, 1]
     assert (Ad - (tot - tot.mean()) / (tot.std() + 1e-4)).abs().max() < 1e-12 and abs(float(Ad.mean())) < 1e-12 and abs(float(Ad.std()) - 1) < 1e-3
-    print('PASS advantage: eq. 9 with the leave-one-out baseline through powerrl/advantage.py; r = 1 is RLOO; GDPO and GRPO baselines; pass@k')
+    print('PASS advantage: the binary-reward estimator with the leave-one-out baseline through powerrl/advantage.py; r = 1 is RLOO; GDPO and GRPO baselines; pass@k')
 
 
 if __name__ == '__main__':

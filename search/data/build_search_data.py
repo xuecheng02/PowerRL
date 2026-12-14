@@ -1,4 +1,4 @@
-"""Build the preference-conditioned search-agent dataset of the paper (Section 5.4, Table 5 notes; verl RLHFDataset parquet).
+"""Build the preference-conditioned search-agent dataset (verl RLHFDataset parquet).
 
 Sources: HotpotQA fullwiki train/validation and MuSiQue-Ans train/dev (HF hub, downloaded on first use into $HF_HOME).
 Training questions (24,737, seed 0): HotpotQA train stratified by difficulty label (--hotpot_hard 6000, --hotpot_medium 4500,
@@ -7,7 +7,7 @@ each 4-hop question included --repeat4 (2) times. Every question is duplicated o
 "Search budget level: b. <instruction>" in the prompt and extra_info["lam_b"] = b (lambda = (1-b, b) on (EM, cost)).
 HotpotQA hop = 2; MuSiQue hop from the id prefix. ground_truth = JSON {"answers": [gold + aliases], "hop": h}.
 Outputs in --out: train.parquet; val.parquet (--val_per_class dev questions per class x levels, periodic validation);
-test_full.parquet (HotpotQA dev fullwiki 7,405 + MuSiQue-Ans dev 2,417 questions x levels, the paper's evaluation sets;
+test_full.parquet (HotpotQA dev fullwiki 7,405 + MuSiQue-Ans dev 2,417 questions x levels, the evaluation sets;
 run with VAL_ONLY=1 VAL_FILE=.../test_full.parquet).
 """
 from __future__ import annotations

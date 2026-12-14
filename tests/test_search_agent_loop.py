@@ -85,7 +85,7 @@ def main():
     assert out.extra_fields["has_answer"] == 0 and out.extra_fields["n_search"] == 0 and out.num_turns == 1
     print("PASS eos without answer")
 
-    # 5) per-turn token cap and turn limit (paper: 2,048 tokens per turn, 11 turns)
+    # 5) per-turn token cap and turn limit (defaults: 2,048 tokens per turn, 11 turns)
     sal.TURN_TOKENS = 64; sal.MAX_TURNS = 3
     srv = FakeServer(tok, ["<search> q1 </search>", "<search> q2 </search>", "<search> q3 </search>", "<answer> never </answer>"])
     out = run(make_loop(tok, srv, response_length=600))

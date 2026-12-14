@@ -1,4 +1,4 @@
-# Cost-aware search agent (paper Section 5.4, Table 5): Qwen3.5-4B (thinking) on HotpotQA + MuSiQue train (24,737 questions),
+# Cost-aware search agent: Qwen3.5-4B (thinking) on HotpotQA + MuSiQue train (24,737 questions),
 # objectives EM (binary) and search cost = max(0, 1 - n/8) for a trajectory that answers after n searches (0 otherwise), five
 # preference levels lambda_cost in {0, 0.2, 0.4, 0.6, 0.8} stated as "Search budget level: b. <instruction>", 128 x 16, lr 1e-6,
 # 150 steps, at most 8 searches / 11 turns, 2,048 tokens per turn, 8,192-token trajectory (retrieved text included),

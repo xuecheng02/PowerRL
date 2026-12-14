@@ -1,4 +1,4 @@
-"""Text mazes of the maze-navigation testbed (paper Appendix B.2).
+"""Text mazes of the maze-navigation testbed.
 
 A maze with c x c cells is a (2c+1) x (2c+1) token grid: cells sit at odd (row, col), passages between them at mixed
 parity, everything else (including the border) is wall. One action moves one *token*; all distances and step budgets

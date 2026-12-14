@@ -1,7 +1,7 @@
 """QA objectives of the search agent (pure functions).
   em_reward    1 if the normalized <answer> text equals any gold alias (Search-R1 / SQuAD normalization), else 0
   cost_reward  max(0, 1 - n / C) for a trajectory that answers after n searches, 0 for a trajectory without an answer;
-               C = POWERRL_BUDGET_C = 8 (paper Section 5.4): no search = 1, each search costs 1/8, 0 from 8 searches on
+               C = POWERRL_BUDGET_C = 8: no search = 1, each search costs 1/8, 0 from 8 searches on
 Logged alongside: f1 (max token-F1 over aliases), cover_em (a gold alias is contained in the answer), has_answer, n_search, hop.
 """
 from __future__ import annotations

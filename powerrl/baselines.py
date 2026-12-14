@@ -1,4 +1,4 @@
-"""Baseline advantage of the GSM8K comparison (paper Section 5.1): GDPO with one preference level per prompt.
+"""Baseline advantage of the GSM8K comparison: GDPO with one preference level per prompt.
 
 GDPO standardizes every reward separately within the prompt group (unbiased group standard deviation, eps added to it),
 combines the standardized rewards with the weights of the row, and whitens the result over the batch

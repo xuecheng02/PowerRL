@@ -1,4 +1,4 @@
-"""Reward manager of the search-agent experiment (paper Section 5.4). Objectives (reward_extra_info keys):
+"""Reward manager of the search-agent experiment. Objectives (reward_extra_info keys):
   em_reward    exact match of <answer> vs the gold aliases (0/1)
   cost_reward  max(0, 1 - n_search / 8) for a trajectory that answers, 0 otherwise (reward/qa_objectives.py)
 Logs: f1, cover_em, has_answer, n_search, over_hop, hop, lam_b, hit_length, search_limited, retrieval_failed, response_length,

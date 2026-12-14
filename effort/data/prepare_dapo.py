@@ -1,4 +1,4 @@
-"""Build the verl parquet files of the reasoning-effort experiment (paper Section 5.2).
+"""Build the verl parquet files of the reasoning-effort experiment.
 
 train : BytedTsinghua-SIA/DAPO-Math-17k, deduplicated by problem (the HF parquet repeats each prompt ~100x), raw problem
         re-wrapped with the \\boxed instruction, x 5 preference levels (system prompts) -> 89,585 rows

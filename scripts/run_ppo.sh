@@ -1,6 +1,6 @@
 #!/bin/bash
-# The single verl launcher of the repo. A task config (effort/config.sh, pdb/config.sh, search/config.sh, gsm8k/config.sh) exports
-# every knob; scripts/train.sh sources it and calls this script. Default settings (paper, Appendix C; the task configs override some):
+# The single verl launcher of the repo. A task config (gsm8k/config.sh, effort/config.sh, pdb/config.sh, search/config.sh) exports
+# every knob; scripts/train.sh sources it and calls this script. Default settings (the task configs override some):
 #   PowerRL advantage (algorithm.adv_estimator=powerrl) with exponent R=0.5, leave-one-out baseline, preference-conditioned
 #   lambda = (1-b, b) from extra_info[lam_b], AdamW at a constant learning rate, no KL / entropy term, token-mean loss, one
 #   policy epoch, temperature 1.0 sampling, dynamic batching.

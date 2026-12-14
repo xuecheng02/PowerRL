@@ -1,4 +1,4 @@
-"""Prompt of the search-agent experiment (paper Section 5.4): the Search-R1 instruction followed by the preference level line
+"""Prompt of the search-agent experiment: the Search-R1 instruction followed by the preference level line
 "Search budget level: b. <one-sentence instruction>" with b = lambda_cost in {0, 0.2, 0.4, 0.6, 0.8}; extra_info["lam_b"] = b,
 so the estimator uses lambda = (1 - b, b) on (EM, search cost). The hop count of the question is not shown to the model.
 Shared by data/build_search_data.py and the agent loop."""

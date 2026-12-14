@@ -1,4 +1,4 @@
-"""Supervised initialization on noisy-teacher trajectories (paper Appendix B.2 and C.5).
+"""Supervised initialization on noisy-teacher trajectories.
 
 Each batch is P mazes x m teacher trajectories; the plan of every trajectory is drawn independently from --plans
 (a mixture over maze.PLANS, e.g. "goal=0.105,key=0.001,decoy=0.894"). Every --eval_every steps the sampling policy is

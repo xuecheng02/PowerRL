@@ -1,9 +1,9 @@
 """Out-of-distribution eval sets for PDB (PreciseCoder's GT Debug and PDB-Wild multi-line), in the lambda-conditioned prompt format.
 
-GT Debug (self-built; the paper's 1,512 programs are not released): bug-free reference programs of BigCodeBench / LiveCodeBench
-  problems that appear in no PDB split (as in the paper). BCB program = code_prompt + "\n" + canonical_solution (PDB's handler);
+GT Debug (self-built; PreciseCoder's 1,512 programs are not released): bug-free reference programs of BigCodeBench / LiveCodeBench
+  problems that appear in no PDB split (as in PreciseCoder). BCB program = code_prompt + "\n" + canonical_solution (PDB's handler);
   LCB program = first graded-correct solution in PDB's LiveCodeBench pool (PDB's handler uses the same pool). Shown as
-  "Buggy code" with the same prompt, as in the paper. Kept only if it passes its own tests here (run twice on failure).
+  "Buggy code" with the same prompt, as in PreciseCoder. Kept only if it passes its own tests here (run twice on failure).
 PDB-Wild multi-line: the 256 BigCodeBench/LiveCodeBench rows of PDB-Wild (= PDB-Multi); kept if the GT fix passes and the
   buggy code fails here. Scored with PDB's multi-line tolerance 1. ground_truth["train_base"] marks problems seen in training.
 Outputs (under --out): val_v2.parquet = val.parquet + gtdebug subset x VAL_LEVELS + wildmulti x VAL_LEVELS;

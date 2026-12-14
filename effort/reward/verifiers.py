@@ -386,7 +386,7 @@ def math_verify_equiv(gt: str, pred: str, timeout: float | None = None) -> bool:
 def verify_boxed(solution_str: str, ground_truth: str, verifier: str = "math_verify") -> tuple[bool, str]:
     """Correctness of the last \\boxed{...} in ``solution_str`` against ``ground_truth``.
 
-    verifier="math_verify" (default, the paper's setting): Hendrycks-MATH string equivalence of the boxed answer, and when
+    verifier="math_verify" (default): Hendrycks-MATH string equivalence of the boxed answer, and when
     that fails, math-verify symbolic equivalence run in a helper process with a hard timeout (MathVerifyPool); a failure,
     timeout or parse error keeps the string-check result.
     verifier="hendrycks": the string check alone.

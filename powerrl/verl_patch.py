@@ -1,7 +1,7 @@
 """Wire the PowerRL estimator into verl 0.9's v0 RayPPOTrainer without editing site-packages.
 Patched names in verl.trainer.ppo.ray_trainer:
   RayPPOTrainer.__init__  -> read the top-level ``powerrl`` block of the hydra config
-  compute_advantage       -> adv_estimator == "powerrl" (PowerRL advantage, Algorithm 1 / eq. 11 of the paper), and
+  compute_advantage       -> adv_estimator == "powerrl" (PowerRL advantage), and
                              adv_estimator == "gdpo_lambda" (GDPO baseline with one preference level per prompt, powerrl/baselines.py);
                              any other estimator (e.g. verl's "grpo") is left to verl
   compute_data_metrics    -> per-objective / per-level / per-stratum reward means, group spread, advantage statistics
@@ -11,10 +11,10 @@ With ``actor_rollout_ref.rollout.custom.score_centering.center=true`` the actor 
 server are replaced by the subclasses of powerrl.score_centering (per-token score centering of the PPO-clip update).
 
 The ``powerrl`` block (every key optional):
-  r                     exponent r of the PowerRL objective (0.5 in Sections 5.2 to 5.4 of the paper)
+  r                     exponent r of the PowerRL objective (0.5 in the effort, debugging and search experiments)
   objective_keys        reward_extra_info keys produced by the task's reward manager, one per objective
   objective_weights     fixed lambda (used when row_lambda_key is unset)
-  row_lambda_key        extra_info key b of each prompt -> lambda = (1 - b, b) (preference-conditioned training, Section 4.4)
+  row_lambda_key        extra_info key b of each prompt -> lambda = (1 - b, b) (preference-conditioned training)
   baseline              loo (leave-one-out, default) | none
   extra_log_keys / strata_keys   reward_extra_info keys to average in the metrics; numeric extra_info keys for breakdowns
 """

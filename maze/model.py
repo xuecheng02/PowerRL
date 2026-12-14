@@ -1,5 +1,5 @@
 """Decoder-only transformer over maze text + action tokens, and the GPU-vectorized rollout / scoring code shared by
-the supervised initialization and RL (paper Appendix B.2).
+the supervised initialization and RL.
 
 The prompt (maze text) is identical for the M rollouts of a group, so it is encoded once
 per maze and its keys/values are shared: `prefix` -> per-layer (K, V), `suffix` scores

@@ -1,4 +1,4 @@
-"""Prompts of the reasoning-effort experiment (paper Section 5.2).
+"""Prompts of the reasoning-effort experiment.
 
 User turn (DeepSeek-R1 / DAPO convention, no effort text in the user turn):
     <problem>

@@ -1,5 +1,5 @@
-"""Preference-conditioned PDB data (paper Section 5.3): every task duplicated once per edit-budget level b,
-a neutral system prompt (paper prompt minus its minimal-edit / no-rewrite lines, which contradict low levels); only the user prompt gets "Edit budget level: b. <NL description>" appended, extra_info["lam_b"] = b so the estimator uses
+"""Preference-conditioned PDB data: every task duplicated once per edit-budget level b,
+a neutral system prompt (the PDB prompt minus its minimal-edit / no-rewrite lines, which contradict low levels); only the user prompt gets "Edit budget level: b. <NL description>" appended, extra_info["lam_b"] = b so the estimator uses
 lambda = (1-b, b) on (pass, precision) for that row's group. Train: all levels shuffled. Val: a fixed task subset x all levels.
 """
 import argparse, json, os

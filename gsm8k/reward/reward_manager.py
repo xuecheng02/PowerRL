@@ -1,9 +1,9 @@
-"""Reward manager of the GSM8K experiment (paper Section 5.1). Objectives, returned per key in reward_extra_info
+"""Reward manager of the GSM8K experiment. Objectives, returned per key in reward_extra_info
 (never collapsed before the estimator):
 
     correctness_reward  1 if the final answer of the response (last "Answer: N") matches the reference, 0 otherwise
     length_reward       1 if the response is short: at most L tokens, EOS excluded (L = extra_info["len_limit"] of the row,
-                        else powerrl.len_limit; 120 in the paper)
+                        else powerrl.len_limit; 120 by default)
 
 Also logged: acc, short, response_length, has_answer, truncated, pred, lam_b, src.
 The scalar reward_score (weighted sum at the row's level) is only for logging.

@@ -1,4 +1,4 @@
-"""Single-turn agent loop with a hard thinking budget (paper Table 4: 4,096 thinking tokens, 6,144 response tokens).
+"""Single-turn agent loop with a hard thinking budget (defaults: 4,096 thinking tokens, 6,144 response tokens).
 Stage 1: generate up to THINK_BUDGET tokens, stopping at </think>. If thinking did not close, append the forced closing
 tokens "</think>\n\n" (response_mask = 0, i.e. not trained on). Stage 2: continue from prompt + stage1 (+ forced tokens) for the
 remaining response budget. Registered as "budget_think" via an agent-loop config yaml.

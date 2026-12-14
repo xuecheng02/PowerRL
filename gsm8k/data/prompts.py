@@ -1,4 +1,4 @@
-"""Prompts of the GSM8K experiment (paper Section 5.1).
+"""Prompts of the GSM8K experiment.
 
 One user turn, sent to the base model as plain text (env/setup_gsm8k_assets.sh gives the model an identity chat template):
     <simple-evals instruction>

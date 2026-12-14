@@ -1,4 +1,4 @@
-"""Build the verl parquet files of the GSM8K experiment (paper Section 5.1, Appendix C.1).
+"""Build the verl parquet files of the GSM8K experiment.
 
 train        : openai/gsm8k train, 7,473 questions x 5 preference levels, shuffled                    -> 37,365 rows
 test         : 500 questions of openai/gsm8k test x 5 levels                                          ->  2,500 rows

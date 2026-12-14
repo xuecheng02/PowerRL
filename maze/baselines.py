@@ -1,4 +1,4 @@
-"""Baseline advantages of the maze comparison (paper Appendix B.2). R [P, N, G]: binary rewards of N objectives for the
+"""Baseline advantages of the maze comparison. R [P, N, G]: binary rewards of N objectives for the
 G rollouts of each of P mazes; lam [N]. Both return advantages [P, G] (float64).
 
 GDPO follows its reference implementation: the group standard deviation of every reward is the unbiased estimator, eps is

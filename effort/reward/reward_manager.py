@@ -1,4 +1,4 @@
-"""Reward manager of the reasoning-effort experiment (paper Section 5.2). Objectives, returned per key in
+"""Reward manager of the reasoning-effort experiment. Objectives, returned per key in
 reward_extra_info (never collapsed before the estimator):
 
     correctness_reward  1 if the last \\boxed{} answer matches the reference (math-verify after a string check; a letter

@@ -7,7 +7,7 @@ top-level ``powerrl`` block, e.g.::
 Score centering (powerrl/score_centering) is switched on with
 ``++actor_rollout_ref.rollout.custom='{score_centering:{center:true,topk:32,eps:1e-6,weight:ppo_clip,chunk_size:2048}}'``.
 
-scripts/run_ppo.sh assembles the full command for the verl tasks of the paper.
+scripts/run_ppo.sh assembles the full command for the verl tasks.
 """
 from __future__ import annotations
 

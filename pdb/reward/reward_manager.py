@@ -1,4 +1,4 @@
-"""Reward manager of the precise code debugging experiment (paper Section 5.3). Objectives (reward_extra_info keys):
+"""Reward manager of the precise code debugging experiment. Objectives (reward_extra_info keys):
   pass_reward       all unit tests of the task pass (0/1)
   precision_reward  PDB line-level edit precision in [0, 1]: fraction of edited lines that PDB's evaluator verifies as necessary
                     (per-bug counterfactual tests, single-line tolerance 2 during training, multi-line tolerance 1 at evaluation);

@@ -1,7 +1,7 @@
-# GSM8K (paper Section 5.1, Appendix B.1 and C.1): Qwen3-0.6B-Base on GSM8K train, objectives correct (binary) and short
+# GSM8K: Qwen3-0.6B-Base on GSM8K train, objectives correct (binary) and short
 # (binary: at most L = 120 tokens), five preference levels lambda_short in {0.1, 0.3, 0.5, 0.7, 0.9} stated as
 # "Brevity level: b. <instruction>", 128 prompts x 16 rollouts, lr 1e-6, 600 steps on one GPU. R sets the exponent
-# (the paper sweeps R in {0, 0.25, 0.5, 0.75, 1}; R=1 is RLOO), SEED the prompt order (unset, 1, 2 for the three seeds),
+# (swept over {0, 0.25, 0.5, 0.75, 1}; R=1 is RLOO), SEED the prompt order (unset for the default order, or an integer),
 # ESTIMATOR the method: powerrl (default), or the baselines gdpo (GDPO, batch-whitened) and grpo (GRPO on the weighted sum).
 # This experiment keeps the plain policy-gradient update: the recomputed-old-log-prob ratio (= 1 at one policy epoch, so no
 # clipping in effect and no score centering), sequence-mean loss, validation by sampling at temperature 1.

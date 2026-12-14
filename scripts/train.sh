@@ -1,15 +1,15 @@
 #!/bin/bash
-# Train one of the verl experiments of the paper on the current node (GPUS GPUs, default 4; gsm8k: 1):
-#   bash scripts/train.sh effort|pdb|search|gsm8k     # full run (resumes from the latest checkpoint of EXP_NAME)
+# Train one of the verl experiments on the current node (GPUS GPUs, default 4; gsm8k: 1):
+#   bash scripts/train.sh gsm8k|effort|pdb|search     # full run (resumes from the latest checkpoint of EXP_NAME)
 #   SMOKE=1 bash scripts/train.sh <task>              # 2 tiny steps: environment, data, reward manager and estimator end to end
 #   DRY_RUN=1 bash scripts/train.sh <task>            # print the resolved hydra config, no GPU
 #   VAL_ONLY=1 VAL_FILE=... VAL_N=... bash scripts/train.sh <task>   # validation-only pass of the latest checkpoint
-# Every setting lives in <task>/config.sh (Appendix C of the paper); export a variable before calling to override it,
+# Every setting lives in <task>/config.sh; export a variable before calling to override it,
 # e.g. STEPS=100 EXP_NAME=my_run bash scripts/train.sh effort.
 set -o pipefail
-TASK=${1:?effort|pdb|search|gsm8k}
+TASK=${1:?gsm8k|effort|pdb|search}
 S=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); source $S/../env/powerrl_env.sh; export PATH=$VERL_ENV/bin:$PATH
-[ -f "$POWERRL_ROOT/$TASK/config.sh" ] || { echo "unknown task $TASK (effort|pdb|search|gsm8k)"; exit 2; }
+[ -f "$POWERRL_ROOT/$TASK/config.sh" ] || { echo "unknown task $TASK (gsm8k|effort|pdb|search)"; exit 2; }
 source $POWERRL_ROOT/$TASK/config.sh
 if [ "${SMOKE:-0}" = "1" ]; then
   export STEPS=2 BATCH=${SMOKE_BATCH:-8} N=4 MINI_BS=${SMOKE_BATCH:-8} VAL_BEFORE=False VAL_FREQ=1000 SAVE_FREQ=-1 LOGGER='[console]' RESUME=disable VAL_N=1

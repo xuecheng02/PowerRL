@@ -9,6 +9,8 @@ export DATA_DIR=${DATA_DIR:-$POWERRL_WORK/datasets/pdb_rl_cond}
 export TRAIN_FILE=${TRAIN_FILE:-$DATA_DIR/train.parquet} VAL_FILE=${VAL_FILE:-$DATA_DIR/val_v2.parquet}
 export RM_PATH=$POWERRL_ROOT/pdb/reward/reward_manager.py RM_NAME=PDBRewardManager
 export OBJ_KEYS=pass_reward,precision_reward WEIGHTS=0.5,0.5 ROW_LAMBDA_KEY=lam_b R=${R:-0.5}
+# plain update by default; INFERENCE_RATIO=true SCORE_CENTERING=true switch on the clip on the sampler ratio and score centering
+export INFERENCE_RATIO=${INFERENCE_RATIO:-false} SCORE_CENTERING=${SCORE_CENTERING:-false}
 export PDB_EXEC_TIMEOUT=${PDB_EXEC_TIMEOUT:-60} PDB_EPS=${PDB_EPS:-1} POWERRL_THINK_BUDGET=${POWERRL_THINK_BUDGET:-4096}
 export N=${N:-16} BATCH=${BATCH:-32} MINI_BS=${MINI_BS:-16} LR=${LR:-2e-6}
 export PROMPT_LEN=${PROMPT_LEN:-4096} RESP_LEN=${RESP_LEN:-6144} MAX_BATCHED_TOKENS=${MAX_BATCHED_TOKENS:-16384} MAX_TOKEN_LEN=${MAX_TOKEN_LEN:-16384} MAX_NUM_SEQS=${MAX_NUM_SEQS:-256} GMU=${GMU:-0.5}

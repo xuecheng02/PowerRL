@@ -10,6 +10,8 @@ export DATA_DIR=${DATA_DIR:-$POWERRL_WORK/datasets/search_hotpot_musique}
 export TRAIN_FILE=${TRAIN_FILE:-$DATA_DIR/train.parquet} VAL_FILE=${VAL_FILE:-$DATA_DIR/val.parquet}   # val = 60 questions per class; test_full.parquet = full dev sets (VAL_ONLY=1)
 export RM_PATH=$POWERRL_ROOT/search/reward/reward_manager.py RM_NAME=SearchRewardManager
 export OBJ_KEYS=em_reward,cost_reward WEIGHTS=0.5,0.5 ROW_LAMBDA_KEY=lam_b R=${R:-0.5}
+# plain update by default; INFERENCE_RATIO=true SCORE_CENTERING=true switch on the clip on the sampler ratio and score centering
+export INFERENCE_RATIO=${INFERENCE_RATIO:-false} SCORE_CENTERING=${SCORE_CENTERING:-false}
 export POWERRL_LEVELS=${POWERRL_LEVELS:-0,0.2,0.4,0.6,0.8}
 export POWERRL_MAX_SEARCHES=${POWERRL_MAX_SEARCHES:-8} POWERRL_MAX_TURNS=${POWERRL_MAX_TURNS:-11} POWERRL_TURN_TOKENS=${POWERRL_TURN_TOKENS:-2048}
 export POWERRL_TOPK=${POWERRL_TOPK:-3} POWERRL_MAX_INFO_TOKENS=${POWERRL_MAX_INFO_TOKENS:-768} POWERRL_BUDGET_C=${POWERRL_BUDGET_C:-8}

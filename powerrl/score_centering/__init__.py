@@ -20,7 +20,8 @@ which gives the correction as a sum over H alone,
 As a loss, each trained token adds  A * sum_{v in H} sg[q_v w(v) - alpha p_v] * log p_v  to the PPO-clip loss.
 
 This module holds the torch part (no verl import). The verl 0.9 integration is in server.py (vLLM top-k log-probs),
-agent_loop.py (requests them for training rollouts) and actor.py (adds the correction to the policy loss).
+agent_loop.py (requests them for training rollouts) and actor.py (adds the correction to the policy loss). An agent
+loop that builds a response from several generations passes the records on with TopKCollector.
 """
 from __future__ import annotations
 
@@ -118,6 +119,45 @@ class SamplerTopK:
 
     def __repr__(self) -> str:
         return f"SamplerTopK(length={self.length}, k={int(self.ids.shape[1])})"
+
+
+class TopKCollector:
+    """Builds the SamplerTopK of a response that an agent loop assembles from several generations and inserted tokens.
+
+    Call ``add(output, n)`` for a generation of which the first n tokens are kept and ``skip(n)`` for n tokens that the
+    loop inserts itself (environment text, forced tokens; response_mask = 0). ``result(max_len)`` returns the record aligned
+    with the response, or None when the generations carried no top-k log-probs (validation, score centering off)."""
+
+    def __init__(self):
+        self._parts: list = []          # (ids, logprobs) of a generation, or an int = number of inserted tokens
+        self._k = None
+        self._missing = 0
+
+    def add(self, output, n: int) -> None:
+        if n <= 0:
+            return
+        rec = (getattr(output, "extra_fields", None) or {}).get(BATCH_KEY)
+        if rec is None:
+            self._missing += 1
+            self._parts.append(int(n))
+            return
+        if rec.length < n:
+            raise RuntimeError(f"score centering: {rec.length} top-k records for {n} kept tokens of a generation")
+        self._k = int(rec.ids.shape[1])
+        self._parts.append((rec.ids[:n], rec.logprobs[:n]))
+
+    def skip(self, n: int) -> None:
+        if n > 0:
+            self._parts.append(int(n))
+
+    def result(self, max_len=None):
+        if self._k is None:
+            return None
+        if self._missing:
+            raise RuntimeError(f"score centering: {self._missing} generation(s) of a response came without top-k log-probs")
+        ids = [p[0] if isinstance(p, tuple) else np.zeros((p, self._k), dtype=np.int32) for p in self._parts]
+        lps = [p[1] if isinstance(p, tuple) else np.full((p, self._k), -np.inf, dtype=np.float32) for p in self._parts]
+        return SamplerTopK(np.concatenate(ids)[:max_len], np.concatenate(lps)[:max_len])
 
 
 def topk_from_vllm_logprobs(sample_logprobs, k: int) -> SamplerTopK:
@@ -281,7 +321,8 @@ def build_term(logits: torch.Tensor, token_logp: torch.Tensor, labels: torch.Ten
         rec = payload[b]
         if not isinstance(rec, SamplerTopK):
             raise RuntimeError("score centering: a response has no sampler top-k log-probs. The agent loop must pass "
-                               f"TokenOutput.extra_fields[{BATCH_KEY!r}] on to AgentLoopOutput.extra_fields (got {type(rec).__name__})")
+                               f"TokenOutput.extra_fields[{BATCH_KEY!r}] on to AgentLoopOutput.extra_fields, see TopKCollector "
+                               f"(got {type(rec).__name__})")
         if rec.length <= int(tb[-1]):
             raise RuntimeError(f"score centering: sampler top-k covers {rec.length} tokens, the response trains token {int(tb[-1])}")
         ids_np.append(rec.ids[tb]); lq_np.append(rec.logprobs[tb])

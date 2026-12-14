@@ -60,12 +60,13 @@ the sampler, with the tokens outside H modelled by the trainer's distribution re
 would produce when the clip is active. Where the clip is inactive for every token of H and for the tail, the correction is zero.
 
 * `server.py` asks vLLM for the top-k log-probs of training rollouts (`engine_kwargs.vllm.max_logprobs` >= k) and returns them
-  with the generation. `agent_loop.py` requests them for training trajectories only.
+  with the generation. `agent_loop.py` requests them for training trajectories only. The agent loops of `pdb/` and `search/`
+  join the records of their generations with `TopKCollector`; the tokens they insert themselves are not trained on.
 * `actor.py` adds `A * sum_{v in H} sg[q_v w(v) - alpha p_v] log p_v` per trained token to the PPO-clip loss, computed from
   the logits of the same forward pass in chunks of `SC_CHUNK` tokens, and logs `actor/sc_*` (head masses, head KL, mean
   token weight, share of clipped tokens, mean absolute correction).
 * The settings are logged under `actor_rollout_ref.rollout.custom.score_centering` (`center`, `topk`, `eps`, `weight`,
-  `chunk_size`). It needs the single-turn agent loop, the FSDP engine with `use_remove_padding`, and one policy epoch.
+  `chunk_size`). It needs `INFERENCE_RATIO=true`, the FSDP engine with `use_remove_padding`, and one policy epoch.
 
 ## Baselines (the maze testbed and GSM8K)
 

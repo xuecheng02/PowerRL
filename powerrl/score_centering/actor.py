@@ -77,7 +77,7 @@ def install() -> None:
             return orig_prepare(self, *args, **kwargs)
         if BATCH_KEY not in micro_batch.keys():
             raise RuntimeError(f"score centering: the training batch has no {BATCH_KEY!r} entry (the sampler's top-k log-probs). "
-                               "They come from powerrl.score_centering.server / agent_loop through the single-turn agent loop.")
+                               "They come from powerrl.score_centering.server / agent_loop through the agent loop.")
         if getattr(self, "use_ulysses_sp", False):
             raise RuntimeError("score centering does not support ulysses sequence parallelism")
         _STATE.update(active=True, micro_batch=micro_batch, output_args=output_args, result=None)

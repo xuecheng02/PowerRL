@@ -21,6 +21,7 @@ from uuid import uuid4
 
 from verl.experimental.agent_loop.agent_loop import AgentLoopBase, AgentLoopOutput, register
 
+from powerrl.score_centering import BATCH_KEY, TopKCollector
 from retrieval.retriever import format_passages, http_search
 
 MAX_SEARCHES = int(os.environ.get("POWERRL_MAX_SEARCHES", "8"))
@@ -78,6 +79,7 @@ class SearchR1AgentLoop(AgentLoopBase):
         hit_length = 0
         search_limited = 0
         retrieval_failed = 0
+        topk = TopKCollector()  # sampler top-k log-probs of the generated tokens (score centering), if the server returns them
         while True:
             remaining = self.response_length - len(resp)
             if remaining <= 0:
@@ -92,6 +94,7 @@ class SearchR1AgentLoop(AgentLoopBase):
             n_turns += 1
             resp += ids
             mask += [1] * len(ids)
+            topk.add(out, len(ids))
             if out.log_probs is not None and have_logp:
                 logp += list(out.log_probs)
             else:
@@ -118,6 +121,7 @@ class SearchR1AgentLoop(AgentLoopBase):
                 info = info[: max(0, self.response_length - len(resp))]
                 resp += info
                 mask += [0] * len(info)
+                topk.skip(len(info))
                 if have_logp:
                     logp += [0.0] * len(info)
                 if n_turns >= MAX_TURNS:  # hard guard against loops that never answer
@@ -135,4 +139,7 @@ class SearchR1AgentLoop(AgentLoopBase):
         out.extra_fields.update({"turn_scores": [], "tool_rewards": [], "n_search": n_search, "n_turns": n_turns,
                                  "has_answer": has_answer, "hit_length": hit_length, "search_limited": search_limited,
                                  "retrieval_failed": retrieval_failed})
+        record = topk.result(self.response_length)
+        if record is not None:
+            out.extra_fields[BATCH_KEY] = record
         return out

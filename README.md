@@ -50,7 +50,7 @@ and the trainer:
   token the correction is zero. It is logged as `actor/sc_*`.
 
 Code debugging and the search agent use the plain update as well (`INFERENCE_RATIO=false`, `SCORE_CENTERING=false`), with the
-token-mean loss.
+token-mean loss. Both corrections can be switched on for them: `INFERENCE_RATIO=true SCORE_CENTERING=true bash scripts/train.sh pdb`.
 
 ## Quick start
 

@@ -11,6 +11,8 @@ from uuid import uuid4
 
 from verl.experimental.agent_loop.agent_loop import AgentLoopBase, AgentLoopOutput, register
 
+from powerrl.score_centering import BATCH_KEY, TopKCollector
+
 THINK_BUDGET = int(os.environ.get("POWERRL_THINK_BUDGET", "4096"))
 THINK_END = int(os.environ.get("POWERRL_THINK_END_ID", "248069"))           # Qwen3.5 </think>
 CLOSE_IDS = [int(x) for x in os.environ.get("POWERRL_THINK_CLOSE_IDS", "248069,271").split(",")]  # "</think>\n\n"
@@ -36,12 +38,15 @@ class BudgetThinkAgentLoop(AgentLoopBase):
             forced = [CLOSE_IDS[1]] if len(CLOSE_IDS) > 1 else []        # "\n\n" after a natural </think>
         else:
             forced = list(CLOSE_IDS)                                     # force "</think>\n\n"
+        topk = TopKCollector()                                           # sampler top-k log-probs (score centering), if returned
+        topk.add(o1, len(ids1)); topk.skip(len(forced))
         remaining = self.response_length - len(ids1) - len(forced)
         ids2, lp2 = [], []
         if remaining > 0:
             sp2 = dict(sampling_params); sp2["max_tokens"] = remaining
             o2 = await self.server_manager.generate(request_id=uuid4().hex, prompt_ids=prompt_ids + ids1 + forced, sampling_params=sp2)
             ids2 = list(o2.token_ids); lp2 = list(o2.log_probs) if o2.log_probs else []
+            topk.add(o2, len(ids2))
         resp = (ids1 + forced + ids2)[: self.response_length]
         mask = ([1] * len(ids1) + [0] * len(forced) + [1] * len(ids2))[: self.response_length]
         logp = None
@@ -50,4 +55,7 @@ class BudgetThinkAgentLoop(AgentLoopBase):
         out = AgentLoopOutput(prompt_ids=prompt_ids, response_ids=resp, response_mask=mask, response_logprobs=logp,
                               multi_modal_data={}, num_turns=2, metrics={}, extra_fields={})
         out.extra_fields.update({"turn_scores": [], "tool_rewards": [], "think_closed": int(closed), "think_tokens": len(ids1)})
+        record = topk.result(self.response_length)
+        if record is not None:
+            out.extra_fields[BATCH_KEY] = record
         return out

@@ -11,8 +11,8 @@ import numpy as np
 import torch
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-from powerrl.score_centering import (BATCH_KEY, SamplerTopK, ScoreCenteringConfig, build_term, centering_coefficients,  # noqa: E402
-                                     head_correction, ppo_clip_weight, topk_from_vllm_logprobs)
+from powerrl.score_centering import (BATCH_KEY, SamplerTopK, ScoreCenteringConfig, TopKCollector, build_term,  # noqa: E402
+                                     centering_coefficients, head_correction, ppo_clip_weight, topk_from_vllm_logprobs)
 
 CFG = ScoreCenteringConfig(center=True, topk=4, eps=1e-6, chunk_size=3, clip_low=0.2, clip_high=0.28, clip_c=3.0)
 D = torch.float64
@@ -163,6 +163,28 @@ def test_topk_from_vllm_logprobs():
     flat.end_indices[0] += 1; flat.start_indices[1:] = [s + 1 for s in flat.start_indices[1:]]; flat.end_indices[1:] = [e + 1 for e in flat.end_indices[1:]]
     assert topk_from_vllm_logprobs(flat, 3).ids.tolist() == [[7, 3, 9], [1, 2, 8], [6, 4, 0]]
     assert topk_from_vllm_logprobs([], 3).length == 0
+
+
+def test_topk_collector():
+    """A response made of two generations around three inserted tokens: the first generation is cut after 2 of its 4 tokens."""
+    def gen(n, base):
+        ids = (np.arange(n * 3).reshape(n, 3) + base).astype(np.int32)
+        return type("Out", (), {"extra_fields": {BATCH_KEY: SamplerTopK(ids, -ids.astype(np.float32))}})()
+    a, b = gen(4, 100), gen(5, 200)
+    c = TopKCollector(); c.add(a, 2); c.skip(3); c.add(b, 5); c.skip(0); c.add(gen(0, 0), 0)
+    rec = c.result(8)                                                                    # response capped at 8 tokens
+    assert rec.length == 8 and rec.ids.dtype == np.int32 and rec.logprobs.dtype == np.float32
+    assert rec.ids[:2].tolist() == a.extra_fields[BATCH_KEY].ids[:2].tolist() and rec.ids[5:].tolist() == b.extra_fields[BATCH_KEY].ids[:3].tolist()
+    assert np.isneginf(rec.logprobs[2:5]).all() and np.isfinite(rec.logprobs[:2]).all() and np.isfinite(rec.logprobs[5:]).all()
+    plain = type("Out", (), {"extra_fields": {}})()
+    c = TopKCollector(); c.add(plain, 4); c.skip(2); c.add(type("Out", (), {})(), 3)
+    assert c.result(9) is None                                                           # validation: no records at all
+    c = TopKCollector(); c.add(a, 4); c.add(plain, 2)
+    for bad in (lambda: c.result(), lambda: TopKCollector().add(a, 5)):
+        try:
+            bad(); raise AssertionError("accepted an incomplete record")
+        except RuntimeError:
+            pass
 
 
 # ---------------------------------------------------------------- 5. the term of a micro batch

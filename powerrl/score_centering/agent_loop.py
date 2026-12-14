@@ -2,7 +2,8 @@
 
 Adds ``sampling_params[SC_PARAM] = topk`` to every training trajectory (not to validation). server.ScVLLMHttpServer answers
 with a SamplerTopK in ``TokenOutput.extra_fields``; verl's single-turn agent loop copies those extra fields into
-``AgentLoopOutput.extra_fields``, which reach the training batch as the non-tensor key BATCH_KEY.
+``AgentLoopOutput.extra_fields``, which reach the training batch as the non-tensor key BATCH_KEY. The agent loops of pdb/
+and search/ make several generations per response and join their records with TopKCollector.
 """
 from __future__ import annotations
 

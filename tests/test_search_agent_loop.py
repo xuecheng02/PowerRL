@@ -8,11 +8,14 @@ import os
 import sys
 import types
 
-HERE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "search")
-sys.path.insert(0, HERE)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.join(ROOT, "search")
+sys.path.insert(0, ROOT); sys.path.insert(0, HERE)
+import numpy as np  # noqa: E402
 from transformers import AutoTokenizer  # noqa: E402
 
 import rollout.search_agent_loop as sal  # noqa: E402
+from powerrl.score_centering import BATCH_KEY, SC_PARAM, SamplerTopK  # noqa: E402
 
 MODEL = os.environ.get("POWERRL_TEST_TOKENIZER", os.path.join(os.environ.get("POWERRL_WORK", ""), "models", "Qwen3.5-4B"))
 
@@ -28,7 +31,11 @@ class FakeServer:
         text = self.turns.pop(0)
         ids = self.tok.encode(text, add_special_tokens=False)
         ids = ids[: sampling_params["max_tokens"]]
-        return types.SimpleNamespace(token_ids=ids, log_probs=[-0.1] * len(ids), stop_reason="completed")
+        extra = {}
+        if sampling_params.get(SC_PARAM):   # the score-centering server returns the top-k of every generated token
+            k = sampling_params[SC_PARAM]
+            extra[BATCH_KEY] = SamplerTopK(np.repeat(np.asarray(ids, dtype=np.int32)[:, None], k, 1), np.full((len(ids), k), -0.1, dtype=np.float32))
+        return types.SimpleNamespace(token_ids=ids, log_probs=[-0.1] * len(ids), stop_reason="completed", extra_fields=extra)
 
 
 def make_loop(tok, server, response_length=400):
@@ -93,7 +100,18 @@ def main():
     assert out.num_turns == 3 and out.extra_fields["has_answer"] == 0, out.extra_fields
     sal.TURN_TOKENS = 2048; sal.MAX_TURNS = 11
     print("PASS turn cap / turn limit")
-    print("5/5 agent-loop tests passed")
+
+    # 6) score centering: the top-k records follow the response; generated tokens carry them, retrieved tokens do not
+    srv = FakeServer(tok, ["<think>a</think>\n<search> capital of france </search>", "<think>b</think>\n<answer> Paris </answer>"])
+    out = run(make_loop(tok, srv), {"temperature": 1.0, SC_PARAM: 4})
+    rec = out.extra_fields[BATCH_KEY]
+    assert rec.length == len(out.response_ids) and rec.ids.shape[1] == 4 and all(c[1][SC_PARAM] == 4 for c in srv.calls)
+    for t, (tid, m) in enumerate(zip(out.response_ids, out.response_mask)):
+        assert (rec.ids[t, 0] == tid and np.isfinite(rec.logprobs[t]).all()) if m else np.isneginf(rec.logprobs[t]).all(), t
+    srv = FakeServer(tok, ["<answer> Paris </answer>"])
+    assert BATCH_KEY not in run(make_loop(tok, srv)).extra_fields      # no request, no record (validation)
+    print("PASS score-centering records")
+    print("6/6 agent-loop tests passed")
 
 
 if __name__ == "__main__":

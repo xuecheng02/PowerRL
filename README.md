@@ -2,7 +2,7 @@
 
 [Paper](https://arxiv.org/abs/2612.17821) | [Project page](https://zanette-labs.github.io/PowerRL/)
 
-Code to train the experiments of [*Learning Controllable Trade-offs in Language Models*](https://arxiv.org/abs/2612.17821).
+This is the official PyTorch implementation of our paper [**Learning Controllable Trade-offs in Language Models**](https://arxiv.org/abs/2612.17821).
 
 The maze-navigation testbed, GSM8K, reasoning effort control, precise code debugging and the cost-aware search agent. One
 estimator, one launcher, one config file per task. The exponent r is a knob, and r = 1 is RLOO. The maze testbed and GSM8K

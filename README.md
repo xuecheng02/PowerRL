@@ -1,6 +1,8 @@
 # PowerRL: Learning Controllable Trade-offs in Language Models
 
-Code to train the experiments of *PowerRL: Learning Controllable Trade-offs in Language Models*
+[Paper](https://arxiv.org/abs/2612.17821) | [Project page](https://zanette-labs.github.io/PowerRL/)
+
+Code to train the experiments of [*Learning Controllable Trade-offs in Language Models*](https://arxiv.org/abs/2612.17821).
 
 The maze-navigation testbed, GSM8K, reasoning effort control, precise code debugging and the cost-aware search agent. One
 estimator, one launcher, one config file per task. The exponent r is a knob, and r = 1 is RLOO. The maze testbed and GSM8K
@@ -31,26 +33,6 @@ site-packages: `powerrl/` patches `compute_advantage` and adds the per-objective
   entropy term, sampling temperature 1.0, dynamic batching, `trainer.resume_mode=auto`.
 * Every training rollout and every validation generation is dumped to `$POWERRL_WORK/powerrl/dumps/<exp>/{train,val}/`
   (replayable: generations before scoring, with uid, extra_info, per-objective rewards and the scalar advantage).
-
-The maze testbed and GSM8K use the plain policy-gradient update. The maze trainer has no ratio clipping, KL or entropy term.
-GSM8K runs with `INFERENCE_RATIO=false` and `SCORE_CENTERING=false`: the PPO ratio is taken against the recomputed log-probs
-and is 1 at a single policy epoch, so no clipping is in effect. It also uses a sequence-mean loss (`gsm8k/config.sh`).
-
-Reasoning effort control (`effort/config.sh`) adds two corrections for the mismatch between the vLLM sampler
-and the trainer:
-
-* **Clipping on the inference-policy ratio** (`INFERENCE_RATIO=true`): verl's rollout-correction bypass mode uses the vLLM
-  log-probs of the sampled tokens as `old_log_probs`, so the PPO ratio is pi_theta / pi_inference and the clip (0.2 / 0.28)
-  bounds the training/inference mismatch.
-* **Score centering** (`SCORE_CENTERING=true`, [Marek and Ryabinin, 2026](https://arxiv.org/abs/2609.20807),
-  `powerrl/score_centering/`): the sampler returns its 32 most likely tokens at every position (`SC_TOPK`), and the update of
-  each trained token subtracts the expected weighted score under the sampler, `A * (w(y) s_y - sum_v q_v w(v) s_v)`, where
-  `w` is the weight of the PPO-clip loss on the score (the ratio inside the clip band, 0 outside). The tokens outside the top
-  32 are modelled by the trainer's distribution rescaled to the sampler's tail mass. Where the clip is inactive for every
-  token the correction is zero. It is logged as `actor/sc_*`.
-
-Code debugging and the search agent use the plain update as well (`INFERENCE_RATIO=false`, `SCORE_CENTERING=false`), with the
-token-mean loss. Both corrections can be switched on for them: `INFERENCE_RATIO=true SCORE_CENTERING=true bash scripts/train.sh pdb`.
 
 ## Quick start
 

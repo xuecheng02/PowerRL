@@ -146,6 +146,20 @@ integration (`powerrl/verl_patch.py`, `powerrl/main_ppo.py`) also needs verl 0.9
 experiments above do not need this install: they use the pinned environment of `env/setup_verl_env.sh`, and the launchers put
 the repository on `PYTHONPATH`.
 
+## Citation
+
+If you find this repository useful for your research, please consider citing our paper:
+
+```bibtex
+@misc{liu2026powerrl,
+  title  = {Learning Controllable Trade-offs in Language Models},
+  author = {Liu, Xuecheng and Yang, Xinyi and Viel, Stefano and Arora, Daman and Tajwar, Fahim and Zanette, Andrea},
+  year   = {2026},
+  eprint = {2612.17821},
+  archivePrefix = {arXiv}
+}
+```
+
 ## License
 
 Apache License 2.0 (see `LICENSE` and `NOTICE`).
